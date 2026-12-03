@@ -1,8 +1,11 @@
-import { Alert, Text, View } from 'react-native';
-import GlassButton from '../components/GlassButton';
+import { Text, View } from 'react-native';
+import { useState } from 'react';
+import ItemForm from '../components/ItemForm';
 import EmptyList from '../components/EmptyList';
 
 export default function ShoppingListScreen() {
+
+    const [formOpen, setFormOpen] = useState(false);
 
     return (
 
@@ -13,7 +16,8 @@ export default function ShoppingListScreen() {
             </Text>
 
             <View style={{ flex: 1, justifyContent: 'center' }}>
-                <EmptyList onAdd={() => Alert.alert('Add item', 'The button works.')} />
+                <EmptyList onAdd={() => setFormOpen(true)} />
+                <ItemForm visible={formOpen} onClose={() => setFormOpen(false)} />
             </View>
 
         </View>
