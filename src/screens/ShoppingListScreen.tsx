@@ -7,7 +7,7 @@ import GlassButton from '../components/GlassButton';
 import ItemForm from '../components/ItemForm';
 import ShoppingItemRow from '../components/ShoppingItemRow';
 import type { RootState } from '../store';
-import { addItem } from '../store/shoppingSlice';
+import { addItem, togglePurchased } from '../store/shoppingSlice';
 
 export default function ShoppingListScreen() {
     const [formOpen, setFormOpen] = useState(false);
@@ -28,7 +28,12 @@ export default function ShoppingListScreen() {
                 <FlatList
                     data={items}
                     keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => <ShoppingItemRow item={item} />}
+                    renderItem={({ item }) => (
+                        <ShoppingItemRow
+                            item={item}
+                            onToggle={() => dispatch(togglePurchased(item.id))}
+                        />
+                    )}
                     ListHeaderComponent={
                         <GlassButton label="+ Add item" onPress={() => setFormOpen(true)} />
                     }

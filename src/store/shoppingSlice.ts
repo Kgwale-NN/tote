@@ -24,8 +24,15 @@ const shoppingSlice = createSlice({
         items.push(action.payload);
       },
     },
+    togglePurchased(items, action: PayloadAction<string>) {
+      const item = items.find((entry) => entry.id === action.payload);
+
+      if (item) {
+        item.purchased = !item.purchased;
+      }
+    },
   },
 });
 
-export const { addItem } = shoppingSlice.actions;
+export const { addItem, togglePurchased } = shoppingSlice.actions;
 export default shoppingSlice.reducer;
