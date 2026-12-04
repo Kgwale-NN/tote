@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
+import { Provider } from 'react-redux';
+import { store } from './src/store';
 
 import ShoppingListScreen from './src/screens/ShoppingListScreen';
 import SplashScreen from './src/screens/SplashScreen';
@@ -12,9 +14,12 @@ export default function App() {
   }, []);
 
   return (
-    <View style={{ flex: 1 }}>
-      <ShoppingListScreen />
-      {showSplash && <SplashScreen onFinish={finishSplash} />}
-    </View>
+
+    <Provider store={store}>
+      <View style={{ flex: 1 }}>
+        <ShoppingListScreen />
+        {showSplash && <SplashScreen onFinish={finishSplash} />}
+      </View>
+    </Provider>
   );
 }
