@@ -47,8 +47,11 @@ const shoppingSlice = createSlice({
         items.splice(index, 1);
       }
     },
+    restoreItems(_items, action: PayloadAction<ShoppingItem[]>) {
+      return action.payload;
+    },
   },
 });
 
-export const { addItem, togglePurchased, editItem, deleteItem } = shoppingSlice.actions;
+export const { addItem, togglePurchased, editItem, deleteItem, restoreItems } = shoppingSlice.actions;
 export default shoppingSlice.reducer;
