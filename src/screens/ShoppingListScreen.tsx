@@ -1,29 +1,48 @@
-import { Text, View } from 'react-native';
 import { useState } from 'react';
-import ItemForm from '../components/ItemForm';
+import { FlatList, Text, View } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+
 import EmptyList from '../components/EmptyList';
+import GlassButton from '../components/GlassButton';
+import ItemForm from '../components/ItemForm';
+import ShoppingItemRow from '../components/ShoppingItemRow';
+import type { RootState } from '../store';
+import { addItem } from '../store/shoppingSlice';
 
 export default function ShoppingListScreen() {
-
     const [formOpen, setFormOpen] = useState(false);
+    const items = useSelector((state: RootState) => state.shopping);
+    const dispatch = useDispatch();
 
     return (
-
         <View style={{ flex: 1, padding: 24, paddingTop: 72 }}>
-
             <Text accessibilityRole="header" style={{ fontSize: 32, fontWeight: '700', textAlign: 'center' }}>
                 Shopping List
             </Text>
 
-            <View style={{ flex: 1, justifyContent: 'center' }}>
-                <EmptyList onAdd={() => setFormOpen(true)} />
-                <ItemForm visible={formOpen} onClose={() => setFormOpen(false)} />
-            </View>
+            {items.length === 0 ? (
+                <View style={{ flex: 1, justifyContent: 'center' }}>
+                    <EmptyList onAdd={() => setFormOpen(true)} />
+                </View>
+            ) : (
+                <FlatList
+                    data={items}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => <ShoppingItemRow item={item} />}
+                    ListHeaderComponent={
+                        <GlassButton label="+ Add item" onPress={() => setFormOpen(true)} />
+                    }
+                />
+            )}
 
+            <ItemForm
+                visible={formOpen}
+                onClose={() => setFormOpen(false)}
+                onSave={(name, quantity) => {
+                    dispatch(addItem(name, quantity));
+                    setFormOpen(false);
+                }}
+            />
         </View>
-
-
-
     );
-
 }
