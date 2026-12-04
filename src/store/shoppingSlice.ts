@@ -31,8 +31,17 @@ const shoppingSlice = createSlice({
         item.purchased = !item.purchased;
       }
     },
+    editItem(items, action: PayloadAction<Pick<ShoppingItem, 'id' | 'name' | 'quantity'>>) {
+      const { id, name, quantity } = action.payload;
+      const item = items.find((entry) => entry.id === id);
+
+      if (item) {
+        item.name = name;
+        item.quantity = quantity;
+      }
+    },
   },
 });
 
-export const { addItem, togglePurchased } = shoppingSlice.actions;
+export const { addItem, togglePurchased, editItem } = shoppingSlice.actions;
 export default shoppingSlice.reducer;

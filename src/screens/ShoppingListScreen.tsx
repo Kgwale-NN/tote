@@ -7,12 +7,28 @@ import GlassButton from '../components/GlassButton';
 import ItemForm from '../components/ItemForm';
 import ShoppingItemRow from '../components/ShoppingItemRow';
 import type { RootState } from '../store';
-import { addItem, togglePurchased } from '../store/shoppingSlice';
+import { addItem, editItem, togglePurchased } from '../store/shoppingSlice';
+import type { ShoppingItem } from '../store/shoppingSlice';
 
 export default function ShoppingListScreen() {
     const [formOpen, setFormOpen] = useState(false);
+    const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
     const items = useSelector((state: RootState) => state.shopping);
     const dispatch = useDispatch();
+
+    function openForm(item: ShoppingItem | null) {
+        setEditingItem(item);
+        setFormOpen(true);
+    }
+
+    function saveItem(name: string, quantity: number) {
+        if (editingItem) {
+            dispatch(editItem({ id: editingItem.id, name, quantity }));
+        } else {
+            dispatch(addItem(name, quantity));
+        }
+        setFormOpen(false);
+    }
 
     return (
         <View style={{ flex: 1, padding: 24, paddingTop: 72 }}>
@@ -22,7 +38,7 @@ export default function ShoppingListScreen() {
 
             {items.length === 0 ? (
                 <View style={{ flex: 1, justifyContent: 'center' }}>
-                    <EmptyList onAdd={() => setFormOpen(true)} />
+                    <EmptyList onAdd={() => openForm(null)} />
                 </View>
             ) : (
                 <FlatList
@@ -32,21 +48,20 @@ export default function ShoppingListScreen() {
                         <ShoppingItemRow
                             item={item}
                             onToggle={() => dispatch(togglePurchased(item.id))}
+                            onEdit={() => openForm(item)}
                         />
                     )}
                     ListHeaderComponent={
-                        <GlassButton label="+ Add item" onPress={() => setFormOpen(true)} />
+                        <GlassButton label="+ Add item" onPress={() => openForm(null)} />
                     }
                 />
             )}
 
             <ItemForm
                 visible={formOpen}
+                item={editingItem}
                 onClose={() => setFormOpen(false)}
-                onSave={(name, quantity) => {
-                    dispatch(addItem(name, quantity));
-                    setFormOpen(false);
-                }}
+                onSave={saveItem}
             />
         </View>
     );

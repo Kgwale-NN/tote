@@ -1,18 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput } from 'react-native';
 
+import type { ShoppingItem } from '../store/shoppingSlice';
+
 type ItemFormProps = {
-    visible: boolean,
-    onClose: () => void,
-    onSave: (name: string, quantity: number) => void
+    visible: boolean;
+    item: ShoppingItem | null;
+    onClose: () => void;
+    onSave: (name: string, quantity: number) => void;
 };
 
-export default function ItemForm({ visible, onClose, onSave }: ItemFormProps) {
-
+export default function ItemForm({ visible, item, onClose, onSave }: ItemFormProps) {
     const [name, setName] = useState('');
     const [quantity, setQuantity] = useState('1');
-
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (visible) {
+            setName(item?.name ?? '');
+            setQuantity(String(item?.quantity ?? 1));
+            setError('');
+        }
+    }, [visible, item]);
 
     function saveItem() {
         const itemName = name.trim();
@@ -29,9 +38,6 @@ export default function ItemForm({ visible, onClose, onSave }: ItemFormProps) {
         }
 
         onSave(itemName, amount);
-        setName('');
-        setQuantity('1');
-        setError('');
     }
 
     return (
@@ -48,7 +54,9 @@ export default function ItemForm({ visible, onClose, onSave }: ItemFormProps) {
                         accessible={false}
                         accessibilityViewIsModal
                     >
-                        <Text style={styles.title} accessibilityRole="header">Add item</Text>
+                        <Text style={styles.title} accessibilityRole="header">
+                            {item ? 'Edit item' : 'Add item'}
+                        </Text>
 
                         <Text style={styles.label}>Item name</Text>
                         <TextInput
@@ -71,7 +79,7 @@ export default function ItemForm({ visible, onClose, onSave }: ItemFormProps) {
                         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
 
                         <Pressable accessibilityRole="button" onPress={saveItem} style={styles.save}>
-                            <Text style={styles.saveText}>Add to list</Text>
+                            <Text style={styles.saveText}>{item ? 'Save changes' : 'Add to list'}</Text>
                         </Pressable>
                         <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
                             <Text style={styles.cancelText}>Cancel</Text>
