@@ -40,8 +40,15 @@ const shoppingSlice = createSlice({
         item.quantity = quantity;
       }
     },
+    deleteItem(items, action: PayloadAction<string>) {
+      const index = items.findIndex((item) => item.id === action.payload);
+
+      if (index !== -1) {
+        items.splice(index, 1);
+      }
+    },
   },
 });
 
-export const { addItem, togglePurchased, editItem } = shoppingSlice.actions;
+export const { addItem, togglePurchased, editItem, deleteItem } = shoppingSlice.actions;
 export default shoppingSlice.reducer;

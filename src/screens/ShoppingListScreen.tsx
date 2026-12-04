@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { Alert, FlatList, Text, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
 import EmptyList from '../components/EmptyList';
@@ -7,7 +7,7 @@ import GlassButton from '../components/GlassButton';
 import ItemForm from '../components/ItemForm';
 import ShoppingItemRow from '../components/ShoppingItemRow';
 import type { RootState } from '../store';
-import { addItem, editItem, togglePurchased } from '../store/shoppingSlice';
+import { addItem, deleteItem, editItem, togglePurchased } from '../store/shoppingSlice';
 import type { ShoppingItem } from '../store/shoppingSlice';
 
 export default function ShoppingListScreen() {
@@ -30,6 +30,17 @@ export default function ShoppingListScreen() {
         setFormOpen(false);
     }
 
+    function confirmDelete(item: ShoppingItem) {
+        Alert.alert('Delete item?', `Remove ${item.name} from your shopping list?`, [
+            { text: 'Cancel', style: 'cancel' },
+            {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: () => dispatch(deleteItem(item.id)),
+            },
+        ]);
+    }
+
     return (
         <View style={{ flex: 1, padding: 24, paddingTop: 72 }}>
             <Text accessibilityRole="header" style={{ fontSize: 32, fontWeight: '700', textAlign: 'center' }}>
@@ -49,11 +60,13 @@ export default function ShoppingListScreen() {
                             item={item}
                             onToggle={() => dispatch(togglePurchased(item.id))}
                             onEdit={() => openForm(item)}
+                            onDelete={() => confirmDelete(item)}
                         />
                     )}
                     ListHeaderComponent={
                         <GlassButton label="+ Add item" onPress={() => openForm(null)} />
                     }
+                    ListHeaderComponentStyle={{ paddingTop: 14, paddingBottom: 18 }}
                 />
             )}
 
