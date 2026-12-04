@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, FlatList, Text, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
 import EmptyList from '../components/EmptyList';
 import GlassButton from '../components/GlassButton';
 import ItemForm from '../components/ItemForm';
+import ShoppingFeedback from '../components/ShoppingFeedback';
 import ShoppingItemRow from '../components/ShoppingItemRow';
 import type { RootState } from '../store';
 import { addItem, deleteItem, editItem, togglePurchased } from '../store/shoppingSlice';
@@ -13,8 +14,10 @@ import type { ShoppingItem } from '../store/shoppingSlice';
 export default function ShoppingListScreen() {
     const [formOpen, setFormOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
+    const [feedback, setFeedback] = useState<{ text: string } | null>(null);
     const items = useSelector((state: RootState) => state.shopping);
     const dispatch = useDispatch();
+    const dismissFeedback = useCallback(() => setFeedback(null), []);
 
     function openForm(item: ShoppingItem | null) {
         setEditingItem(item);
@@ -24,8 +27,10 @@ export default function ShoppingListScreen() {
     function saveItem(name: string, quantity: number) {
         if (editingItem) {
             dispatch(editItem({ id: editingItem.id, name, quantity }));
+            setFeedback({ text: `${name} updated` });
         } else {
             dispatch(addItem(name, quantity));
+            setFeedback({ text: `${name} added` });
         }
         setFormOpen(false);
     }
@@ -36,7 +41,10 @@ export default function ShoppingListScreen() {
             {
                 text: 'Delete',
                 style: 'destructive',
-                onPress: () => dispatch(deleteItem(item.id)),
+                onPress: () => {
+                    dispatch(deleteItem(item.id));
+                    setFeedback({ text: `${item.name} removed` });
+                },
             },
         ]);
     }
@@ -67,6 +75,7 @@ export default function ShoppingListScreen() {
                         <GlassButton label="+ Add item" onPress={() => openForm(null)} />
                     }
                     ListHeaderComponentStyle={{ paddingTop: 14, paddingBottom: 18 }}
+                    contentContainerStyle={{ paddingBottom: 56 }}
                 />
             )}
 
@@ -76,6 +85,7 @@ export default function ShoppingListScreen() {
                 onClose={() => setFormOpen(false)}
                 onSave={saveItem}
             />
+            {feedback && <ShoppingFeedback message={feedback} onDismiss={dismissFeedback} />}
         </View>
     );
 }
