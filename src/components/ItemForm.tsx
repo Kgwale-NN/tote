@@ -10,37 +10,44 @@ export default function ItemForm({ visible, onClose }: ItemFormProps) {
 
     const [name, setName] = useState('');
     const [quantity, setQuantity] = useState('1');
+
     return (
+
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <KeyboardAvoidingView
                 style={styles.backdrop}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-                <View style={styles.panel} accessibilityViewIsModal>
-                    <Text style={styles.title} accessibilityRole="header">Add item</Text>
+                <Pressable style={styles.dismissArea} onPress={onClose} accessible={false}>
+                    <Pressable
+                        style={styles.panel}
+                        onPress={(event) => event.stopPropagation()}
+                        accessible={false}
+                        accessibilityViewIsModal
+                    >                    <Text style={styles.title} accessibilityRole="header">Add item</Text>
 
-                    <Text style={styles.label}>Item name</Text>
-                    <TextInput
-                        accessibilityLabel="Item name"
-                        placeholder="e.g. Apples"
-                        value={name}
-                        onChangeText={setName}
-                        style={styles.input}
-                    />
+                        <Text style={styles.label}>Item name</Text>
+                        <TextInput
+                            accessibilityLabel="Item name"
+                            placeholder="e.g. Apples"
+                            value={name}
+                            onChangeText={setName}
+                            style={styles.input}
+                        />
 
-                    <Text style={styles.label}>Quantity</Text>
-                    <TextInput
-                        accessibilityLabel="Quantity"
-                        keyboardType="number-pad"
-                        value={quantity}
-                        onChangeText={setQuantity}
-                        style={styles.input}
-                    />
-                    <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
-                        <Text>Cancel</Text>
+                        <Text style={styles.label}>Quantity</Text>
+                        <TextInput
+                            accessibilityLabel="Quantity"
+                            keyboardType="number-pad"
+                            value={quantity}
+                            onChangeText={setQuantity}
+                            style={styles.input}
+                        />
+                        <Pressable accessibilityRole="button" onPress={onClose} style={styles.cancel}>
+                            <Text>Cancel</Text>
+                        </Pressable>
                     </Pressable>
-                </View>
-            </KeyboardAvoidingView>
+                </Pressable>            </KeyboardAvoidingView>
         </Modal>
     );
 }
@@ -66,6 +73,11 @@ const styles = StyleSheet.create({
         backgroundColor: '#EDF8F1',
         color: '#184C38',
         fontSize: 16,
+    },
+
+    dismissArea: {
+        flex: 1,
+        justifyContent: 'flex-end',
     },
 
 });
