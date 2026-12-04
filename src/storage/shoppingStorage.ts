@@ -1,9 +1,12 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import type { store } from '../store';
 import type { ShoppingItem } from '../store/shoppingSlice';
 
 const STORAGE_KEY = 'tote.shopping-list.v1';
+
+type ShoppingStorage = {
+  getItem: (key: string) => Promise<string | null>;
+  setItem: (key: string, value: string) => Promise<void>;
+};
 
 function isShoppingItem(value: unknown): value is ShoppingItem {
   if (typeof value !== 'object' || value === null) return false;
@@ -20,12 +23,8 @@ function isShoppingItem(value: unknown): value is ShoppingItem {
   );
 }
 
-export function saveShoppingItems(items: ShoppingItem[]) {
-  return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
-
-export async function loadShoppingItems(): Promise<ShoppingItem[]> {
-  const saved = await AsyncStorage.getItem(STORAGE_KEY);
+export async function loadShoppingItems(storage: ShoppingStorage): Promise<ShoppingItem[]> {
+  const saved = await storage.getItem(STORAGE_KEY);
   if (saved === null) return [];
 
   const items: unknown = JSON.parse(saved);
@@ -36,7 +35,11 @@ export async function loadShoppingItems(): Promise<ShoppingItem[]> {
   return items;
 }
 
-export function watchShoppingItems(shoppingStore: typeof store, onSaveError: (failed: boolean) => void) {
+export function watchShoppingItems(
+  shoppingStore: typeof store,
+  storage: ShoppingStorage,
+  onSaveError: (failed: boolean) => void,
+) {
   let latestItems = shoppingStore.getState().shopping;
   let pendingSave = Promise.resolve();
 
@@ -44,7 +47,7 @@ export function watchShoppingItems(shoppingStore: typeof store, onSaveError: (fa
     // Finish older writes first so they cannot overwrite a newer list.
     pendingSave = pendingSave.then(async () => {
       try {
-        await saveShoppingItems(items);
+        await storage.setItem(STORAGE_KEY, JSON.stringify(items));
         onSaveError(false);
       } catch {
         onSaveError(true);

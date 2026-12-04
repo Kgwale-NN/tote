@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 
 import { store } from '../store';
@@ -13,11 +14,11 @@ export default function useShoppingStorage() {
   useEffect(() => {
     let active = true;
 
-    loadShoppingItems().then((items) => {
+    loadShoppingItems(AsyncStorage).then((items) => {
       if (!active) return;
 
       store.dispatch(restoreItems(items));
-      connection.current = watchShoppingItems(store, (failed) => {
+      connection.current = watchShoppingItems(store, AsyncStorage, (failed) => {
         if (active) setSaveError(failed);
       });
       setStatus('ready');

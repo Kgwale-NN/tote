@@ -51,11 +51,14 @@ For example, tapping **Add to list** sends an action to Redux. The reducer adds 
 
 ## Check the app
 
-Run the TypeScript check from the project folder:
+Run the automated integration tests and the TypeScript check from the project folder:
 
 ```powershell
+npm.cmd test
 npx.cmd tsc --noEmit
 ```
+
+The [integration tests](tests/shoppingList.test.cjs) send actions to a Redux store with Tote’s real reducer. They also use in-memory storage to check that the latest list is restored and a failed write can be retried. On macOS or Linux, use `npm test` and `npx tsc --noEmit`.
 
 Use the following checks in Expo Go to review the app on a phone.
 
@@ -67,5 +70,3 @@ Use the following checks in Expo Go to review the app on a phone.
 | Close and reopen Tote. | Both items and the new quantity are restored. |
 | Tap the trash icon for Apples and choose **Cancel**, then try again and confirm **Delete**. | Cancel keeps Apples. Confirming removes Apples and shows a short confirmation. |
 | Remove the final item. | The centred empty state and **+ Add item** button return. |
-
-These are manual checks. The project currently has no automated test command.
